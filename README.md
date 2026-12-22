@@ -1,25 +1,20 @@
-# 🧠 मेमोरी और फोकस गेम (Memory & Focus Game)
+Daily 15-Minute Memory & Focus Game 🧠
 
-Ek offline-ready **PWA (Progressive Web App)** jo roz **15 minute** khelne ke liye banaya gaya hai—is se short-term memory aur concentration ka daily abhyas hota hai.
+Roz sirf 15 minute dein aur apni memory aur concentration ko mazedaar tareeke se train karein! Ye simple, clean aur bina ad/login wala game hai jo 100% offline chalta hai.
 
-## ✨ Features
-- **3 Brain Games:**
-  - 🃏 **जोड़ी मिलाओ** (Card Match + 3-star rating)
-  - ✨ **पैटर्न याद रखें** (Pattern Flash)
-  - 🔢 **नंबर याद रखें** (Number Recall)
-- **3 Difficulty Levels:** आसान, मध्यम, कठिन
-- **15-Minute Guided Daily Plan:** 5-5-5 minute ke teen blocks
-- **Auto-Saved Progress:** Daily streak aur best scores browser ke `localStorage` mein save rehte hain
-- **100% Offline Support:** Service Worker (`sw.js`) ke saath bina internet ke bhi chalta hai
+Isme kya hai?
 
-## 🚀 GitHub Pages par live kaise karein
-1. Is folder ki saari files (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `.nojekyll`, `README.md`) apne GitHub repository ke **root** mein upload karein.
-2. Repository mein **Settings → Pages** kholein.
-3. **Source:** `Deploy from a branch` select karein.
-4. **Branch:** `main` aur folder `/ (root)` select karke **Save** dabayein.
-5. 1–2 minute mein aapko `https://<your-username>.github.io/<repo-name>/` link mil jayega.
+3 Fun Brain Games:
+🃏 जोड़ी मिलाओ (Card Match): Chhupe hue cards ki jodi dhundhein aur 3 stars jeetein.
+✨ पैटर्न याद रखें (Pattern Flash): Chamakne wali tiles ka sequence yaad karke sahi order mein tap karein.
+🔢 नंबर याद रखें (Number Recall): Screen par dikhne wale numbers ko yaad karke type karein.
+3 Levels (आसान / मध्यम / कठिन): Apni speed aur comfort ke hisaab se shuru karein aur dheere-dheere level badhayein.
+15-Minute Guided Timer: App khud aapko 5–5–5 minute ke teen rounds mein guide karta hai—bas Start dabayein aur khelna shuru karein.
+Daily Streak & Best Scores: Aapka roz ka progress aur high scores apne aap save rehte hain, bina kisi account ke.
 
-## 📱 Android phone mein Install kaise karein
-1. Android **Chrome** mein apna GitHub Pages HTTPS link kholein.
-2. **⋮ (Menu) → Install app** (ya **Add to Home screen**) par tap karein.
-3. App icon ke saath fullscreen install ho jayega aur offline bhi chalega!
+Kaise shuru karein?
+
+PC (Windows): MemoryFocusGame.exe download karke double-click karein aur seedha khele. (Agar Windows SmartScreen popup aaye to More info → Run anyway par click karein.)
+Mobile: Memo-Game-V1 download ya open karke apne phone mein install karein aur roz 15 minute offline khelein.
+
+Chhota target, bada farq — aaj apna pehla 15-minute session shuru karein!
