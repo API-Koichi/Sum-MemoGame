@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>मेमोरी और फोकस गेम</title>
+  <style>
+    :root {
+      --bg-1: #0f172a;
+      --bg-2: #1e293b;
+      --panel-bg: rgba(30, 41, 59, 0.86);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #1e3a8a 0%, var(--bg-1) 45%, #0b1120 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 14px 30px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    header {
+      text-align: center;
+      padding: 4px 0 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+    }
+
+    h1 {
+      font-size: clamp(22px, 5vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .timer-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .timer-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .timer-value {
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--warn);
+      line-height: 1.15;
+    }
+
+    .timer-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .plan-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .plan-chip {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.3;
+      min-height: auto;
+      transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+    }
+
+    .plan-chip strong {
+      display: block;
+      font-size: 12px;
+      color: var(--text);
+      margin-bottom: 1px;
+    }
+
+    .plan-chip.current {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .plan-chip.done {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: var(--success);
+    }
+
+    .streak-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+      gap: 8px;
+    }
+
+    .streak-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .link-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 2px 6px;
+      min-height: auto;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .link-btn:hover {
+      color: var(--text);
+    }
+
+    .streak-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .streak-item {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 4px;
+    }
+
+    .streak-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .streak-val.fire {
+      color: var(--warn);
+    }
+
+    .streak-val.best {
+      color: var(--success);
+    }
+
+    .streak-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    .reset-confirm {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .reset-confirm.show {
+      display: flex;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 5px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 9px;
+      padding: 8px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 38px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+
+    .stat-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      min-height: 40px;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0f172a;
+    }
+
+    .btn-secondary {
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #450a0a;
+      padding: 6px 10px;
+      min-height: 32px;
+      font-size: 12px;
+    }
+
+    .btn-small {
+      padding: 6px 10px;
+      min-height: 32px;
+      font-size: 12px;
+    }
+
+    .btn-secondary:hover:not(:disabled),
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn-timer-start {
+      background: var(--success);
+      color: #064e3b;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .board.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .card {
+      aspect-ratio: 1 / 1;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 14px;
+      background: linear-gradient(145deg, #334155, #1e293b);
+      color: var(--text);
+      font-size: clamp(24px, 7.5vw, 36px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+      padding: 0;
+    }
+
+    .card:hover:not(.matched):not(.flipped) {
+      border-color: rgba(56, 189, 248, 0.65);
+      transform: translateY(-2px);
+    }
+
+    .card .front {
+      display: none;
+    }
+
+    .card .back {
+      font-size: clamp(18px, 5vw, 22px);
+      font-weight: 700;
+      color: rgba(148, 163, 184, 0.65);
+    }
+
+    .card.flipped,
+    .card.matched {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: var(--accent);
+      transform: scale(1.02);
+    }
+
+    .card.flipped .front,
+    .card.matched .front {
+      display: block;
+    }
+
+    .card.flipped .back,
+    .card.matched .back {
+      display: none;
+    }
+
+    .card.matched {
+      background: #d1fae5;
+      border-color: var(--success);
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.35);
+      cursor: default;
+      transform: scale(1);
+    }
+
+    .pattern-section,
+    .match-section,
+    .number-section {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pattern-section.active,
+    .match-section.active,
+    .number-section.active {
+      display: flex;
+    }
+
+    .status-box {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .status-box.error {
+      color: var(--danger);
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .status-box.success {
+      color: var(--success);
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .pattern-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 360px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .pattern-grid.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+      max-width: 400px;
+    }
+
+    .tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: linear-gradient(145deg, #273449, #1e293b);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tile:hover:not(:disabled) {
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+
+    .tile.lit {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border-color: #e0f2fe;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.72);
+      transform: scale(1.04);
+    }
+
+    .tile.user-ok {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      border-color: #d1fae5;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.55);
+    }
+
+    .tile.user-wrong {
+      background: linear-gradient(135deg, #f87171, #ef4444);
+      border-color: #fee2e2;
+      box-shadow: 0 0 18px rgba(248, 113, 113, 0.55);
+    }
+
+    .number-display {
+      min-height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      font-size: clamp(30px, 9vw, 46px);
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      font-variant-numeric: tabular-nums;
+      color: var(--warn);
+      user-select: none;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .number-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .number-input {
+      flex: 1;
+      min-width: 170px;
+      max-width: 280px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-align: center;
+      padding: 10px 12px;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .number-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+
+    .banner {
+      display: none;
+      text-align: center;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      gap: 8px;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .banner.show {
+      display: flex;
+    }
+
+    .banner h2 {
+      font-size: 18px;
+      color: var(--success);
+    }
+
+    .stars {
+      font-size: 24px;
+      letter-spacing: 4px;
+    }
+
+    .banner p {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    @media (max-width: 440px) {
+      .streak-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .seg-btn {
+        font-size: 12px;
+        padding: 8px 4px;
+      }
+      .board, .pattern-grid {
+        gap: 7px;
+      }
+      .card, .tile {
+        border-radius: 10px;
+      }
+      .timer-value {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <span class="badge">डेली 15-मिनट ब्रेन ट्रेनर</span>
+      <h1>🧠 मेमोरी और फोकस गेम</h1>
+      <p class="subtitle">3 गेम्स × 3 स्तर — रोज़ 15 मिनट अभ्यास और एकाग्रता</p>
+    </header>
+
+    <section class="panel" aria-label="डेली फोकस टाइमर और प्लान">
+      <div class="timer-row">
+        <div class="timer-info">
+          <span class="timer-label">आज का 15 मिनट लक्ष्य</span>
+          <span class="timer-value" id="timerDisplay">15:00</span>
+        </div>
+        <div class="timer-buttons">
+          <button type="button" class="btn-timer-start" id="timerToggleBtn">शुरू करें</button>
+          <button type="button" class="btn-secondary" id="timerResetBtn">रीसेट</button>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="plan-strip" aria-label="15 मिनट गाइडेड प्लान">
+        <button type="button" class="plan-chip current" id="planChip0" data-plan-mode="match">
+          <strong>0–5 मि</strong>🃏 जोड़ी मिलाओ
+        </button>
+        <button type="button" class="plan-chip" id="planChip1" data-plan-mode="pattern">
+          <strong>5–10 मि</strong>✨ पैटर्न
+        </button>
+        <button type="button" class="plan-chip" id="planChip2" data-plan-mode="number">
+          <strong>10–15 मि</strong>🔢 नंबर
+        </button>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="आपकी तरक्की और स्ट्रीक">
+      <div class="streak-header">
+        <span class="streak-title">📊 आपकी तरक्की • <span id="todayMinsEl">0 मि</span> आज</span>
+        <button type="button" class="link-btn" id="askResetDataBtn">डेटा रीसेट करें</button>
+      </div>
+      <div class="streak-grid">
+        <div class="streak-item">
+          <div class="streak-val fire" id="streakDaysEl">🔥 0</div>
+          <div class="streak-lbl">डेली स्ट्रीक</div>
+        </div>
+        <div class="streak-item">
+          <div class="streak-val best" id="bestMovesEl">--</div>
+          <div class="streak-lbl">बेस्ट चालें</div>
+        </div>
+        <div class="streak-item">
+          <div class="streak-val best" id="bestPatternSavedEl">0</div>
+          <div class="streak-lbl">बेस्ट पैटर्न</div>
+        </div>
+        <div class="streak-item">
+          <div class="streak-val best" id="bestNumberSavedEl">0</div>
+          <div class="streak-lbl">बेस्ट नंबर</div>
+        </div>
+      </div>
+      <div class="reset-confirm" id="resetConfirmBox">
+        <span>क्या आप सभी सेव स्कोर और स्ट्रीक मिटाना चाहते हैं?</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-danger" id="confirmResetDataBtn">हाँ, मिटाएँ</button>
+          <button type="button" class="btn-secondary btn-small" id="cancelResetDataBtn">रद्द करें</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="segmented" aria-label="गेम मोड चुनें">
+      <button type="button" class="seg-btn active" id="modeMatchBtn">🃏 जोड़ी मिलाओ</button>
+      <button type="button" class="seg-btn" id="modePatternBtn">✨ पैटर्न याद रखें</button>
+      <button type="button" class="seg-btn" id="modeNumberBtn">🔢 नंबर याद रखें</button>
+    </section>
+
+    <section class="segmented" aria-label="कठिनाई का स्तर चुनें">
+      <button type="button" class="seg-btn" data-level="easy">आसान</button>
+      <button type="button" class="seg-btn active" data-level="medium">मध्यम</button>
+      <button type="button" class="seg-btn" data-level="hard">कठिन</button>
+    </section>
+
+    <section class="controls-row">
+      <button type="button" class="btn-primary" id="newGameBtn">🔄 नया राउंड</button>
+      <button type="button" class="btn-secondary" id="soundToggleBtn">🔊 आवाज़: चालू</button>
+    </section>
+
+    <section class="banner" id="winBanner" role="status" aria-live="polite">
+      <h2 id="bannerTitle">🎉 शाबाश!</h2>
+      <div class="stars" id="bannerStars" aria-label="स्टार रेटिंग"></div>
+      <p id="bannerText"></p>
+      <button type="button" class="btn-primary" id="playAgainBtn">अगला राउंड खेलें</button>
+    </section>
+
+    <!-- Game 1: Card Match -->
+    <section class="match-section active" id="matchSection" aria-label="जोड़ी मिलाओ गेम">
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-num" id="movesCount">0</div>
+          <div class="stat-lbl">चालें (Moves)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="matchesCount">0 / 8</div>
+          <div class="stat-lbl">जोड़ियाँ मिलीं</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="roundsCount">0</div>
+          <div class="stat-lbl">पूरे राउंड</div>
+        </div>
+      </div>
+      <div class="board cols-4" id="gameBoard" aria-label="मेमोरी कार्ड बोर्ड"></div>
+    </section>
+
+    <!-- Game 2: Pattern Flash -->
+    <section class="pattern-section" id="patternSection" aria-label="पैटर्न याद रखें गेम">
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-num" id="patternLevelEl">1</div>
+          <div class="stat-lbl">लेवल</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="patternLengthEl">3</div>
+          <div class="stat-lbl">पैटर्न लंबाई</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="patternBestEl">0</div>
+          <div class="stat-lbl">बेस्ट लेवल</div>
+        </div>
+      </div>
+      <div class="status-box" id="patternStatus">तैयार? "पैटर्न शुरू करें" दबाएँ</div>
+      <div class="pattern-grid" id="patternGrid" aria-label="पैटर्न ग्रिड"></div>
+      <div style="text-align: center;">
+        <button type="button" class="btn-primary" id="patternStartBtn">▶ पैटर्न शुरू करें</button>
+      </div>
+    </section>
+
+    <!-- Game 3: Number Recall -->
+    <section class="number-section" id="numberSection" aria-label="नंबर याद रखें गेम">
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-num" id="numberLevelEl">1</div>
+          <div class="stat-lbl">लेवल</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="numberDigitsEl">4</div>
+          <div class="stat-lbl">अंकों की संख्या</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="numberBestEl">0</div>
+          <div class="stat-lbl">बेस्ट लेवल</div>
+        </div>
+      </div>
+      <div class="status-box" id="numberStatus">तैयार? "नंबर दिखाएँ" दबाएँ</div>
+      <div class="number-display" id="numberDisplay">----</div>
+      <form class="number-form" id="numberForm">
+        <input
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          class="number-input"
+          id="numberInput"
+          placeholder="यहाँ नंबर लिखें"
+          disabled
+        />
+        <button type="submit" class="btn-primary" id="numberSubmitBtn" disabled>जांचें</button>
+      </form>
+      <div style="text-align: center;">
+        <button type="button" class="btn-primary" id="numberStartBtn">▶ नंबर दिखाएँ</button>
+      </div>
+    </section>
+
+    <p class="hint">
+      टिप: ऊपर दिए गए 5-5-5 मिनट के प्लान को फॉलो करें—पहला सेक्शन जोड़ी मिलाओ, दूसरा पैटर्न और तीसरा नंबर याद रखें।
+    </p>
+  </main>
+
+  <script>
+    const ALL_SYMBOLS = ["🌟", "🍀", "🔥", "🎵", "🚀", "🎯", "💎", "🦋", "🌈", "🍎"];
+    const TOTAL_SESSION_SECONDS = 15 * 60;
+    const STORAGE_KEY = "memory_focus_game_progress_v1";
+
+    const LEVEL_CONFIG = {
+      easy:   { label: "आसान",  pairs: 6,  cols: 4, patternGrid: 3, patternStart: 2, flashMs: 650, gapMs: 260, numStart: 3, numShowMs: 2000 },
+      medium: { label: "मध्यम", pairs: 8,  cols: 4, patternGrid: 4, patternStart: 3, flashMs: 480, gapMs: 220, numStart: 4, numShowMs: 1700 },
+      hard:   { label: "कठिन",  pairs: 10, cols: 4, patternGrid: 4, patternStart: 4, flashMs: 340, gapMs: 180, numStart: 5, numShowMs: 1400 }
+    };
+
+    function getTodayKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function getYesterdayKey() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function defaultProgress() {
+      return {
+        streak: 0,
+        lastCompletedDate: "",
+        todayDate: getTodayKey(),
+        todaySecondsPlayed: 0,
+        bestMoves: { easy: null, medium: null, hard: null },
+        bestPatternLevel: 0,
+        bestNumberLevel: 0
+      };
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultProgress();
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...defaultProgress(),
+          ...parsed,
+          bestMoves: {
+            easy: null,
+            medium: null,
+            hard: null,
+            ...(parsed && parsed.bestMoves ? parsed.bestMoves : {})
+          }
+        };
+        const today = getTodayKey();
+        if (merged.todayDate !== today) {
+          merged.todayDate = today;
+          merged.todaySecondsPlayed = 0;
+        }
+        return merged;
+      } catch (err) {
+        return defaultProgress();
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (err) {
+        // Storage unavailable; keep state in memory.
+      }
+    }
+
+    let progress = loadProgress();
+    let currentMode = "match";
+    let currentLevel = "medium";
+
+    // Card Match state
+    let deck = [];
+    let flippedCards = [];
+    let lockBoard = false;
+    let moves = 0;
+    let matches = 0;
+    let roundsWon = 0;
+
+    // Pattern Flash state
+    let patternSeq = [];
+    let userStep = 0;
+    let patternLevel = 1;
+    let patternAccepting = false;
+    let patternPlaying = false;
+    let patternTimeouts = [];
+
+    // Number Recall state
+    let numberLevel = 1;
+    let currentNumberStr = "";
+    let numberShowing = false;
+    let numberTimerId = null;
+
+    // Timer & audio state
+    let timeLeft = Math.max(0, TOTAL_SESSION_SECONDS - progress.todaySecondsPlayed);
+    let timerInterval = null;
+    let timerRunning = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // DOM elements
+    const timerDisplayEl = document.getElementById("timerDisplay");
+    const progressFillEl = document.getElementById("progressFill");
+    const timerToggleBtn = document.getElementById("timerToggleBtn");
+    const timerResetBtn = document.getElementById("timerResetBtn");
+    const planChips = [
+      document.getElementById("planChip0"),
+      document.getElementById("planChip1"),
+      document.getElementById("planChip2")
+    ];
+
+    const streakDaysEl = document.getElementById("streakDaysEl");
+    const todayMinsEl = document.getElementById("todayMinsEl");
+    const bestMovesEl = document.getElementById("bestMovesEl");
+    const bestPatternSavedEl = document.getElementById("bestPatternSavedEl");
+    const bestNumberSavedEl = document.getElementById("bestNumberSavedEl");
+    const askResetDataBtn = document.getElementById("askResetDataBtn");
+    const resetConfirmBox = document.getElementById("resetConfirmBox");
+    const confirmResetDataBtn = document.getElementById("confirmResetDataBtn");
+    const cancelResetDataBtn = document.getElementById("cancelResetDataBtn");
+
+    const modeMatchBtn = document.getElementById("modeMatchBtn");
+    const modePatternBtn = document.getElementById("modePatternBtn");
+    const modeNumberBtn = document.getElementById("modeNumberBtn");
+    const levelBtns = document.querySelectorAll("[data-level]");
+    const newGameBtn = document.getElementById("newGameBtn");
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+
+    const winBannerEl = document.getElementById("winBanner");
+    const bannerTitleEl = document.getElementById("bannerTitle");
+    const bannerStarsEl = document.getElementById("bannerStars");
+    const bannerTextEl = document.getElementById("bannerText");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+
+    const matchSection = document.getElementById("matchSection");
+    const boardEl = document.getElementById("gameBoard");
+    const movesEl = document.getElementById("movesCount");
+    const matchesEl = document.getElementById("matchesCount");
+    const roundsEl = document.getElementById("roundsCount");
+
+    const patternSection = document.getElementById("patternSection");
+    const patternGridEl = document.getElementById("patternGrid");
+    const patternStatusEl = document.getElementById("patternStatus");
+    const patternLevelEl = document.getElementById("patternLevelEl");
+    const patternLengthEl = document.getElementById("patternLengthEl");
+    const patternBestEl = document.getElementById("patternBestEl");
+    const patternStartBtn = document.getElementById("patternStartBtn");
+
+    const numberSection = document.getElementById("numberSection");
+    const numberLevelEl = document.getElementById("numberLevelEl");
+    const numberDigitsEl = document.getElementById("numberDigitsEl");
+    const numberBestEl = document.getElementById("numberBestEl");
+    const numberStatusEl = document.getElementById("numberStatus");
+    const numberDisplayEl = document.getElementById("numberDisplay");
+    const numberForm = document.getElementById("numberForm");
+    const numberInput = document.getElementById("numberInput");
+    const numberSubmitBtn = document.getElementById("numberSubmitBtn");
+    const numberStartBtn = document.getElementById("numberStartBtn");
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration = 0.12, type = "sine", volume = 0.08) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playMatchSound() {
+      playTone(523.25, 0.14, "triangle", 0.09);
+      setTimeout(() => playTone(659.25, 0.18, "triangle", 0.09), 90);
+    }
+
+    function playWinSound() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((note, idx) => {
+        setTimeout(() => playTone(note, 0.22, "triangle", 0.1), idx * 100);
+      });
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function updateProgressUI() {
+      streakDaysEl.textContent = `🔥 ${progress.streak}`;
+      todayMinsEl.textContent = `${Math.floor((progress.todaySecondsPlayed || 0) / 60)} मि`;
+      const bestForLvl = progress.bestMoves[currentLevel];
+      bestMovesEl.textContent = bestForLvl !== null ? String(bestForLvl) : "--";
+      bestPatternSavedEl.textContent = String(progress.bestPatternLevel || 0);
+      bestNumberSavedEl.textContent = String(progress.bestNumberLevel || 0);
+      patternBestEl.textContent = String(progress.bestPatternLevel || 0);
+      numberBestEl.textContent = String(progress.bestNumberLevel || 0);
+    }
+
+    function updatePlanChips(elapsedSeconds) {
+      planChips.forEach((chip, idx) => {
+        chip.classList.remove("current", "done");
+        const phaseStart = idx * 300;
+        const phaseEnd = (idx + 1) * 300;
+        if (elapsedSeconds >= phaseEnd) {
+          chip.classList.add("done");
+        } else if (elapsedSeconds >= phaseStart && elapsedSeconds < phaseEnd) {
+          chip.classList.add("current");
+        }
+      });
+    }
+
+    function markTodayGoalComplete() {
+      const today = getTodayKey();
+      if (progress.lastCompletedDate === today) return;
+      const yesterday = getYesterdayKey();
+      progress.streak = progress.lastCompletedDate === yesterday ? progress.streak + 1 : 1;
+      progress.lastCompletedDate = today;
+      saveProgress();
+      updateProgressUI();
+    }
+
+    function updateTimerUI() {
+      timerDisplayEl.textContent = formatTime(timeLeft);
+      const elapsed = Math.max(0, TOTAL_SESSION_SECONDS - timeLeft);
+      const pct = Math.min(100, (elapsed / TOTAL_SESSION_SECONDS) * 100);
+      progressFillEl.style.width = `${pct}%`;
+      updatePlanChips(elapsed);
+    }
+
+    function startTimer() {
+      if (timerRunning || timeLeft <= 0) return;
+      timerRunning = true;
+      timerToggleBtn.textContent = "रोकें";
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (timeLeft > 0) {
+          timeLeft -= 1;
+          progress.todaySecondsPlayed = Math.min(TOTAL_SESSION_SECONDS, TOTAL_SESSION_SECONDS - timeLeft);
+          updateTimerUI();
+          if (progress.todaySecondsPlayed % 5 === 0) saveProgress();
+        }
+        if (timeLeft <= 0) {
+          pauseTimer();
+          markTodayGoalComplete();
+          playWinSound();
+          bannerTitleEl.textContent = "⏰ आज का 15 मिनट पूरा हुआ!";
+          bannerStarsEl.textContent = "⭐⭐⭐";
+          bannerTextEl.textContent = `शानदार अनुशासन! आपकी डेली स्ट्रीक अब ${progress.streak} दिन हो गई है।`;
+          winBannerEl.classList.add("show");
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      timerRunning = false;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      saveProgress();
+      timerToggleBtn.textContent = timeLeft > 0 && timeLeft < TOTAL_SESSION_SECONDS ? "आगे बढ़ाएँ" : "शुरू करें";
+    }
+
+    function toggleTimer() {
+      initAudio();
+      if (timerRunning) pauseTimer();
+      else startTimer();
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timeLeft = TOTAL_SESSION_SECONDS;
+      progress.todaySecondsPlayed = 0;
+      saveProgress();
+      updateTimerUI();
+      timerToggleBtn.textContent = "शुरू करें";
+      winBannerEl.classList.remove("show");
+    }
+
+    function getStarRating(movesTaken, pairs) {
+      if (movesTaken <= pairs + Math.ceil(pairs * 0.45)) return "⭐⭐⭐";
+      if (movesTaken <= pairs * 2) return "⭐⭐";
+      return "⭐";
+    }
+
+    // ---- Game 1: Card Match ----
+    function updateMatchStatsUI() {
+      const pairs = LEVEL_CONFIG[currentLevel].pairs;
+      movesEl.textContent = String(moves);
+      matchesEl.textContent = `${matches} / ${pairs}`;
+      roundsEl.textContent = String(roundsWon);
+    }
+
+    function createMatchBoard() {
+      const cfg = LEVEL_CONFIG[currentLevel];
+      const symbols = ALL_SYMBOLS.slice(0, cfg.pairs);
+
+      boardEl.className = `board cols-${cfg.cols}`;
+      boardEl.innerHTML = "";
+      flippedCards = [];
+      lockBoard = false;
+      moves = 0;
+      matches = 0;
+      winBannerEl.classList.remove("show");
+      updateMatchStatsUI();
+      updateProgressUI();
+
+      deck = shuffle([...symbols, ...symbols]).map((symbol, index) => ({
+        id: index,
+        symbol,
+        matched: false
+      }));
+
+      deck.forEach((item) => {
+        const cardBtn = document.createElement("button");
+        cardBtn.type = "button";
+        cardBtn.className = "card";
+        cardBtn.dataset.id = String(item.id);
+        cardBtn.setAttribute("aria-label", "छिपा हुआ कार्ड");
+        cardBtn.innerHTML = `<span class="back">?</span><span class="front">${item.symbol}</span>`;
+        cardBtn.addEventListener("click", () => handleCardClick(cardBtn, item));
+        boardEl.appendChild(cardBtn);
+      });
+    }
+
+    function handleCardClick(cardBtn, item) {
+      if (lockBoard || item.matched) return;
+      if (flippedCards.some((c) => c.item.id === item.id)) return;
+      if (!timerRunning && timeLeft > 0) startTimer();
+
+      playTone(360, 0.08, "sine", 0.06);
+      cardBtn.classList.add("flipped");
+      cardBtn.setAttribute("aria-label", `कार्ड ${item.symbol}`);
+      flippedCards.push({ btn: cardBtn, item });
+
+      if (flippedCards.length === 2) {
+        moves += 1;
+        updateMatchStatsUI();
+        checkForMatch();
+      }
+    }
+
+    function checkForMatch() {
+      const pairs = LEVEL_CONFIG[currentLevel].pairs;
+      const [first, second] = flippedCards;
+      if (first.item.symbol === second.item.symbol) {
+        first.item.matched = true;
+        second.item.matched = true;
+        first.btn.classList.remove("flipped");
+        second.btn.classList.remove("flipped");
+        first.btn.classList.add("matched");
+        second.btn.classList.add("matched");
+        flippedCards = [];
+        matches += 1;
+        updateMatchStatsUI();
+        playMatchSound();
+
+        if (matches === pairs) {
+          roundsWon += 1;
+          let isNewBest = false;
+          const prevBest = progress.bestMoves[currentLevel];
+          if (prevBest === null || moves < prevBest) {
+            progress.bestMoves[currentLevel] = moves;
+            isNewBest = true;
+            saveProgress();
+          }
+          updateMatchStatsUI();
+          updateProgressUI();
+          playWinSound();
+          bannerTitleEl.textContent = isNewBest
+            ? `🏆 नया बेस्ट स्कोर! (${LEVEL_CONFIG[currentLevel].label})`
+            : `🎉 शाबाश! (${LEVEL_CONFIG[currentLevel].label} स्तर)`;
+          bannerStarsEl.textContent = getStarRating(moves, pairs);
+          bannerTextEl.textContent = `आपने सभी ${pairs} जोड़ियाँ ${moves} चालों में ढूँढ लीं।`;
+          winBannerEl.classList.add("show");
+        }
+      } else {
+        lockBoard = true;
+        setTimeout(() => {
+          playTone(210, 0.1, "sine", 0.05);
+          first.btn.classList.remove("flipped");
+          second.btn.classList.remove("flipped");
+          first.btn.setAttribute("aria-label", "छिपा हुआ कार्ड");
+          second.btn.setAttribute("aria-label", "छिपा हुआ कार्ड");
+          flippedCards = [];
+          lockBoard = false;
+        }, 680);
+      }
+    }
+
+    // ---- Game 2: Pattern Flash ----
+    function clearPatternTimeouts() {
+      patternTimeouts.forEach((id) => clearTimeout(id));
+      patternTimeouts = [];
+    }
+
+    function updatePatternStatsUI() {
+      const cfg = LEVEL_CONFIG[currentLevel];
+      patternLevelEl.textContent = String(patternLevel);
+      patternLengthEl.textContent = String(patternSeq.length || cfg.patternStart);
+      patternBestEl.textContent = String(progress.bestPatternLevel || 0);
+    }
+
+    function buildPatternGrid() {
+      clearPatternTimeouts();
+      patternPlaying = false;
+      patternAccepting = false;
+      const cfg = LEVEL_CONFIG[currentLevel];
+      const total = cfg.patternGrid * cfg.patternGrid;
+
+      patternGridEl.className = cfg.patternGrid === 4 ? "pattern-grid cols-4" : "pattern-grid";
+      patternGridEl.innerHTML = "";
+      patternLevel = 1;
+      patternSeq = [];
+      userStep = 0;
+
+      for (let i = 0; i < total; i++) {
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "tile";
+        tile.dataset.idx = String(i);
+        tile.setAttribute("aria-label", `टाइल ${i + 1}`);
+        tile.addEventListener("click", () => handleTileClick(i, tile));
+        patternGridEl.appendChild(tile);
+      }
+
+      setPatternStatus('तैयार? "पैटर्न शुरू करें" दबाएँ', "");
+      patternStartBtn.textContent = "▶ पैटर्न शुरू करें";
+      patternStartBtn.disabled = false;
+      updatePatternStatsUI();
+      updateProgressUI();
+    }
+
+    function setPatternStatus(text, type) {
+      patternStatusEl.textContent = text;
+      patternStatusEl.className = "status-box" + (type ? ` ${type}` : "");
+    }
+
+    function startPatternRound(resetLevel = false) {
+      clearPatternTimeouts();
+      initAudio();
+      if (!timerRunning && timeLeft > 0) startTimer();
+
+      const cfg = LEVEL_CONFIG[currentLevel];
+      const total = cfg.patternGrid * cfg.patternGrid;
+
+      if (resetLevel || patternSeq.length === 0) {
+        patternLevel = 1;
+        patternSeq = [];
+        for (let i = 0; i < cfg.patternStart; i++) {
+          patternSeq.push(Math.floor(Math.random() * total));
+        }
+      } else {
+        patternSeq.push(Math.floor(Math.random() * total));
+      }
+
+      userStep = 0;
+      patternAccepting = false;
+      patternPlaying = true;
+      patternStartBtn.disabled = true;
+      updatePatternStatsUI();
+      setPatternStatus("👀 ध्यान से देखें...", "");
+
+      const tiles = patternGridEl.querySelectorAll(".tile");
+      let delay = 350;
+
+      patternSeq.forEach((tileIdx, stepIdx) => {
+        const t1 = setTimeout(() => {
+          const el = tiles[tileIdx];
+          if (!el) return;
+          el.classList.add("lit");
+          playTone(300 + (tileIdx % 8) * 55, 0.16, "triangle", 0.08);
+        }, delay);
+
+        const t2 = setTimeout(() => {
+          const el = tiles[tileIdx];
+          if (el) el.classList.remove("lit");
+        }, delay + cfg.flashMs);
+
+        patternTimeouts.push(t1, t2);
+        delay += cfg.flashMs + cfg.gapMs;
+
+        if (stepIdx === patternSeq.length - 1) {
+          const tEnd = setTimeout(() => {
+            patternPlaying = false;
+            patternAccepting = true;
+            setPatternStatus(`अब इसी क्रम में ${patternSeq.length} टाइल टैप करें`, "");
+          }, delay + 80);
+          patternTimeouts.push(tEnd);
+        }
+      });
+    }
+
+    function handleTileClick(idx, tileEl) {
+      if (!patternAccepting || patternPlaying) return;
+      initAudio();
+
+      if (idx === patternSeq[userStep]) {
+        playTone(380 + userStep * 50, 0.12, "sine", 0.08);
+        tileEl.classList.add("user-ok");
+        setTimeout(() => tileEl.classList.remove("user-ok"), 200);
+        userStep += 1;
+
+        if (userStep === patternSeq.length) {
+          patternAccepting = false;
+          if (patternLevel > (progress.bestPatternLevel || 0)) {
+            progress.bestPatternLevel = patternLevel;
+            saveProgress();
+            updateProgressUI();
+          }
+          patternLevel += 1;
+          updatePatternStatsUI();
+          playMatchSound();
+          setPatternStatus("🎉 शानदार! अगला पैटर्न आ रहा है...", "success");
+          const tNext = setTimeout(() => startPatternRound(false), 850);
+          patternTimeouts.push(tNext);
+        }
+      } else {
+        patternAccepting = false;
+        playTone(180, 0.25, "sawtooth", 0.07);
+        tileEl.classList.add("user-wrong");
+        setTimeout(() => tileEl.classList.remove("user-wrong"), 400);
+        setPatternStatus("❌ गलत क्रम! फिर से कोशिश करें", "error");
+        patternStartBtn.textContent = "↻ दोबारा शुरू करें";
+        patternStartBtn.disabled = false;
+        patternSeq = [];
+      }
+    }
+
+    // ---- Game 3: Number Recall ----
+    function clearNumberTimer() {
+      if (numberTimerId) {
+        clearTimeout(numberTimerId);
+        numberTimerId = null;
+      }
+    }
+
+    function setNumberStatus(text, type) {
+      numberStatusEl.textContent = text;
+      numberStatusEl.className = "status-box" + (type ? ` ${type}` : "");
+    }
+
+    function updateNumberStatsUI() {
+      const cfg = LEVEL_CONFIG[currentLevel];
+      const digitLen = cfg.numStart + (numberLevel - 1);
+      numberLevelEl.textContent = String(numberLevel);
+      numberDigitsEl.textContent = String(digitLen);
+      numberBestEl.textContent = String(progress.bestNumberLevel || 0);
+    }
+
+    function resetNumberGame() {
+      clearNumberTimer();
+      numberLevel = 1;
+      currentNumberStr = "";
+      numberShowing = false;
+      numberDisplayEl.textContent = "•".repeat(LEVEL_CONFIG[currentLevel].numStart);
+      numberInput.value = "";
+      numberInput.disabled = true;
+      numberSubmitBtn.disabled = true;
+      numberStartBtn.disabled = false;
+      numberStartBtn.textContent = "▶ नंबर दिखाएँ";
+      setNumberStatus('तैयार? "नंबर दिखाएँ" दबाएँ', "");
+      updateNumberStatsUI();
+      updateProgressUI();
+    }
+
+    function generateDigits(length) {
+      let s = "";
+      for (let i = 0; i < length; i++) {
+        // Avoid leading zero for easier mental chunking
+        const d = i === 0 ? Math.floor(Math.random() * 9) + 1 : Math.floor(Math.random() * 10);
+        s += String(d);
+      }
+      return s;
+    }
+
+    function showNextNumber() {
+      clearNumberTimer();
+      initAudio();
+      if (!timerRunning && timeLeft > 0) startTimer();
+
+      const cfg = LEVEL_CONFIG[currentLevel];
+      const len = cfg.numStart + (numberLevel - 1);
+      currentNumberStr = generateDigits(len);
+      numberShowing = true;
+
+      numberInput.value = "";
+      numberInput.disabled = true;
+      numberSubmitBtn.disabled = true;
+      numberStartBtn.disabled = true;
+
+      numberDisplayEl.textContent = currentNumberStr;
+      setNumberStatus(`👀 ${len} अंकों का यह नंबर याद रखें...`, "");
+      playTone(440, 0.1, "triangle", 0.07);
+      updateNumberStatsUI();
+
+      const showDuration = cfg.numShowMs + Math.max(0, numberLevel - 1) * 280;
+      numberTimerId = setTimeout(() => {
+        numberShowing = false;
+        numberDisplayEl.textContent = "•".repeat(len);
+        setNumberStatus("अब यही नंबर नीचे टाइप करें", "");
+        numberInput.disabled = false;
+        numberSubmitBtn.disabled = false;
+        numberInput.focus();
+      }, showDuration);
+    }
+
+    function handleNumberSubmit(event) {
+      event.preventDefault();
+      if (numberShowing || !currentNumberStr) return;
+
+      const typed = numberInput.value.replace(/\s+/g, "").trim();
+      if (!typed) return;
+
+      if (typed === currentNumberStr) {
+        playMatchSound();
+        if (numberLevel > (progress.bestNumberLevel || 0)) {
+          progress.bestNumberLevel = numberLevel;
+          saveProgress();
+          updateProgressUI();
+        }
+        setNumberStatus(`🎉 बिल्कुल सही (${currentNumberStr})! अगला लेवल...`, "success");
+        numberLevel += 1;
+        numberInput.disabled = true;
+        numberSubmitBtn.disabled = true;
+        updateNumberStatsUI();
+        numberTimerId = setTimeout(() => showNextNumber(), 950);
+      } else {
+        playTone(180, 0.25, "sawtooth", 0.07);
+        numberDisplayEl.textContent = currentNumberStr;
+        setNumberStatus(`❌ सही नंबर था ${currentNumberStr}। फिर से कोशिश करें!`, "error");
+        numberLevel = 1;
+        currentNumberStr = "";
+        numberInput.disabled = true;
+        numberSubmitBtn.disabled = true;
+        numberStartBtn.disabled = false;
+        numberStartBtn.textContent = "↻ दोबारा शुरू करें";
+        updateNumberStatsUI();
+      }
+    }
+
+    // ---- Mode & Level Switching ----
+    function switchMode(mode) {
+      currentMode = mode;
+      modeMatchBtn.classList.toggle("active", mode === "match");
+      modePatternBtn.classList.toggle("active", mode === "pattern");
+      modeNumberBtn.classList.toggle("active", mode === "number");
+
+      matchSection.classList.toggle("active", mode === "match");
+      patternSection.classList.toggle("active", mode === "pattern");
+      numberSection.classList.toggle("active", mode === "number");
+      winBannerEl.classList.remove("show");
+      playTone(460, 0.06, "sine", 0.05);
+
+      clearPatternTimeouts();
+      clearNumberTimer();
+      patternAccepting = false;
+      patternPlaying = false;
+
+      if (mode === "match") createMatchBoard();
+      else if (mode === "pattern") buildPatternGrid();
+      else resetNumberGame();
+    }
+
+    function switchLevel(level) {
+      if (!LEVEL_CONFIG[level]) return;
+      currentLevel = level;
+      levelBtns.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.level === level);
+      });
+      playTone(500, 0.06, "sine", 0.05);
+      winBannerEl.classList.remove("show");
+
+      if (currentMode === "match") createMatchBoard();
+      else if (currentMode === "pattern") buildPatternGrid();
+      else resetNumberGame();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? "🔊 आवाज़: चालू" : "🔇 आवाज़: बंद";
+      if (soundEnabled) playTone(440, 0.08, "sine", 0.06);
+    }
+
+    function resetAllSavedData() {
+      progress = defaultProgress();
+      saveProgress();
+      timeLeft = TOTAL_SESSION_SECONDS;
+      pauseTimer();
+      roundsWon = 0;
+      resetConfirmBox.classList.remove("show");
+      updateTimerUI();
+      updateProgressUI();
+      updateMatchStatsUI();
+      updatePatternStatsUI();
+      updateNumberStatsUI();
+      winBannerEl.classList.remove("show");
+      playTone(320, 0.1, "sine", 0.06);
+    }
+
+    // Events
+    timerToggleBtn.addEventListener("click", toggleTimer);
+    timerResetBtn.addEventListener("click", resetTimer);
+    planChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const mode = chip.dataset.planMode;
+        if (mode) switchMode(mode);
+      });
+    });
+
+    askResetDataBtn.addEventListener("click", () => resetConfirmBox.classList.toggle("show"));
+    cancelResetDataBtn.addEventListener("click", () => resetConfirmBox.classList.remove("show"));
+    confirmResetDataBtn.addEventListener("click", resetAllSavedData);
+
+    modeMatchBtn.addEventListener("click", () => switchMode("match"));
+    modePatternBtn.addEventListener("click", () => switchMode("pattern"));
+    modeNumberBtn.addEventListener("click", () => switchMode("number"));
+
+    levelBtns.forEach((btn) => {
+      btn.addEventListener("click", () => switchLevel(btn.dataset.level));
+    });
+
+    newGameBtn.addEventListener("click", () => {
+      playTone(420, 0.07, "sine", 0.05);
+      if (currentMode === "match") createMatchBoard();
+      else if (currentMode === "pattern") buildPatternGrid();
+      else resetNumberGame();
+    });
+
+    playAgainBtn.addEventListener("click", () => {
+      playTone(480, 0.07, "sine", 0.05);
+      if (currentMode === "match") createMatchBoard();
+      else if (currentMode === "pattern") buildPatternGrid();
+      else resetNumberGame();
+    });
+
+    patternStartBtn.addEventListener("click", () => startPatternRound(true));
+    numberStartBtn.addEventListener("click", showNextNumber);
+    numberForm.addEventListener("submit", handleNumberSubmit);
+    soundToggleBtn.addEventListener("click", toggleSound);
+
+    updateTimerUI();
+    updateProgressUI();
+    createMatchBoard();
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
